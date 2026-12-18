@@ -11,7 +11,8 @@
     u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
     u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
   ];
-  const ACCESSORY = ["etui","case","szklo","szkielko","folia","hydrozel","pokrowiec","obudowa","plecki","ladowarka","kabel","uchwyt","pasek","bransoleta","oslona","glass","cover","adapter","rysik","powerbank","sluchawki","naklejka","zestaw ochronny","futeral","flip","kabura","spigen","szkla","folie"];
+  const ACCESSORY = ["etui","case","szklo","szkielko","szkla","folia","folie","hydrozel","hydrogel","pokrowiec","obudowa","plecki","nakladka","nakladki","ladowarka","kabel","uchwyt","pasek","bransoleta","oslona","oslonka","glass","cover","adapter","rysik","stylus","powerbank","sluchawki","naklejka","futeral","flip","kabura","spigen","tpu","silikon","silicon","silikonowe","pancerne","pancerny","hybrydowe","magsafe","portfel","wallet","bumper","protector","ochronne","ochronna","ochronny","hartowane","hartowanego","pierscien","ring","popsocket","smycz","torba","stojak","statyw","selfie","9h","3d","5d","privacy","antyspy","kamere","aparat","obiektyw","lens","zestaw szkiel","tfo","matt","shine","nillkin","ringke","uag","otterbox","supcase","esr","wozinsky","hofi","3mk","forcell","tech-protect","mercury","dux ducis"];
+  const ACC_RE = /\b(do|dla|na|pod)\s+(telefon|telefonu|smartfon|smartfona|samsung|galaxy|iphone|apple|xiaomi|redmi|poco|motorola|moto|oppo|realme|huawei|honor|nokia|oneplus|google|pixel|vivo|tcl|sony|ekran|aparat)/;
   const CACHE_TTL = 5 * 60 * 1000;
 
   let settings = {
@@ -212,13 +213,18 @@
       const t = norm(it.title).replace(/[\-\/]/g, " ");
       if (it.price < pmin || it.price > pmax) return false;
       if (strict && !tokens.every(tk => t.includes(tk))) return false;
-      if (noAcc && !qWantsAcc && ACCESSORY.some(a => new RegExp("\\b" + a).test(t))) return false;
+      if (noAcc && !qWantsAcc && (ACC_RE.test(t) || ACCESSORY.some(a => new RegExp("(^|[^a-z0-9])" + a.replace(/[-]/g, "\\$&") + "([^a-z0-9]|$)").test(t)))) return false;
       return true;
     });
-    if (noAcc && res.length >= 4) { // wytnij podejrzanie tanie "pozostałości" (akcesoria bez słowa kluczowego)
-      const sorted = res.map(r => r.price).sort((a, b) => a - b);
-      const med = sorted[Math.floor(sorted.length / 2)];
-      res = res.filter(r => r.price >= med * 0.35);
+    if (noAcc && !qWantsAcc && res.length >= 2) {
+      // przepaść cenowa: jeśli najtańsze oferty są wielokrotnie tańsze od reszty, to akcesoria/części – utnij je
+      const pr = res.map(r => r.price).sort((x, y) => x - y);
+      let cut = 0, best = 1;
+      for (let i = 0; i < pr.length - 1; i++) {
+        const ratio = pr[i + 1] / pr[i];
+        if (ratio > best && pr[i + 1] >= 50) { best = ratio; cut = pr[i + 1]; }
+      }
+      if (best >= 2.5) res = res.filter(r => r.price >= cut);
     }
     return res.sort((a, b) => a.price - b.price);
   }
