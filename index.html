@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>monkeydonkey – najlepsze ceny teraz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐒</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🐒🫏</span><h1>monkey<b>donkey</b></h1></div>
+  <button id="settingsBtn" class="ghost" title="Ustawienia">⚙ Ustawienia</button>
+</header>
+
+<main>
+  <form id="searchForm" class="search">
+    <input id="q" type="search" placeholder="np. Samsung Galaxy A26 128GB" autocomplete="off" required>
+    <button type="submit">Szukaj okazji</button>
+  </form>
+  <div class="opts">
+    <label><input type="checkbox" id="strict" checked> Tylko dokładne trafienia (wszystkie słowa w nazwie)</label>
+    <label><input type="checkbox" id="noAcc" checked> Ukryj akcesoria (etui, szkła, folie…)</label>
+    <label>Cena od <input type="number" id="pmin" min="0" step="1"> do <input type="number" id="pmax" min="0" step="1"> zł</label>
+  </div>
+
+  <div id="proxyWarn" class="warn hidden">
+    Brak skonfigurowanego proxy. Przeglądarka nie może pobrać stron sklepów bezpośrednio (CORS).
+    Wejdź w <b>⚙ Ustawienia</b> i wklej adres swojego Cloudflare Workera (instrukcja w README) –
+    do tego czasu działa tryb awaryjny przez publiczne proxy, który bywa blokowany przez sklepy.
+  </div>
+
+  <section id="stores" class="stores"></section>
+  <section id="summary" class="summary hidden"></section>
+  <section id="results" class="results"></section>
+  <p id="empty" class="muted hidden">Brak wyników spełniających filtry. Spróbuj krótszej frazy albo wyłącz „dokładne trafienia”.</p>
+</main>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Ustawienia</h2>
+    <label>Adres proxy (Cloudflare Worker)
+      <input id="proxyUrl" type="url" placeholder="https://monkeydonkey.twoja-nazwa.workers.dev">
+    </label>
+    <p class="muted">Worker przyjmuje <code>?url=…</code> i zwraca HTML sklepu z nagłówkami CORS. Kod: <code>worker/worker.js</code>.</p>
+    <label><input type="checkbox" id="useFallback"> Gdy brak własnego proxy, próbuj publicznych proxy (wolne, zawodne)</label>
+    <h3>Sklepy</h3>
+    <div id="storeToggles" class="toggles"></div>
+    <menu><button value="cancel" class="ghost">Anuluj</button><button id="saveSettings" value="ok">Zapisz</button></menu>
+  </form>
+</dialog>
+
+<footer class="muted">monkeydonkey · ceny pobierane na żywo ze stron sklepów · zawsze sprawdź cenę w sklepie przed zakupem</footer>
+<script src="stores.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
